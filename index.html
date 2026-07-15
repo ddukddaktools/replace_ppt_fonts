@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPT 글꼴 검사기 — 뚝딱툴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --brand: #2754eb;
+    --brand-dark: #1a3fc2;
+    --brand-light: #eef2ff;
+    --brand-glow: #5b7fff;
+    --surface: #ffffff;
+    --bg: #f6f7fb;
+    --text: #1a1d26;
+    --text-sub: #5c6070;
+    --text-muted: #9197a8;
+    --border: #e2e5ee;
+    --border-light: #eef0f5;
+    --red: #e54040;
+    --red-bg: #fef2f2;
+    --green: #16a34a;
+    --radius: 10px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.07);
+  }
+
+  body {
+    font-family: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ───── Brand Header ───── */
+  .brand-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-light);
+    padding: 0 24px;
+  }
+  .brand-header-inner {
+    max-width: 860px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+  .brand-logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--text);
+  }
+  .brand-mark {
+    width: 32px; height: 32px; background: var(--brand);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff; font-weight: 700;
+    box-shadow: 0 2px 8px rgba(39,84,235,.25);
+    letter-spacing: -1px;
+  }
+  .brand-name {
+    font-size: 17px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .brand-name span { color: var(--brand); }
+  .brand-badge {
+    font-size: 11px; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 99px;
+    padding: 2px 10px; font-weight: 500;
+  }
+
+  /* ───── Hero ───── */
+  .hero {
+    background: var(--surface); border-bottom: 1px solid var(--border-light);
+    padding: 48px 24px 44px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
+    margin-bottom: 10px; line-height: 1.35;
+  }
+  .hero h1 em {
+    font-style: normal; color: var(--brand);
+    background: linear-gradient(135deg, var(--brand), var(--brand-glow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    font-size: 15px; color: var(--text-sub); max-width: 440px; margin: 0 auto;
+    line-height: 1.65;
+  }
+  .privacy-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 18px; font-size: 12px; color: var(--green);
+    background: #f0fdf4; border: 1px solid #bbf7d0;
+    padding: 5px 14px; border-radius: 99px; font-weight: 600;
+  }
+  .privacy-pill::before { content: "🔒"; font-size: 13px; }
+
+  /* ───── Main Container ───── */
+  .container { max-width: 860px; margin: 0 auto; padding: 24px 24px 80px; }
+
+  /* ───── Drop Zone ───── */
+  .drop-zone {
+    border: 2px dashed var(--border); border-radius: var(--radius);
+    background: var(--surface); padding: 44px 24px; text-align: center;
+    cursor: pointer; transition: all .2s;
+    box-shadow: var(--shadow-sm);
+  }
+  .drop-zone:hover { border-color: var(--brand); background: var(--brand-light); }
+  .drop-zone.dragover { border-color: var(--brand); background: var(--brand-light); transform: scale(1.005); }
+  .drop-zone .icon {
+    width: 52px; height: 52px; margin: 0 auto 12px;
+    background: var(--brand-light); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .drop-zone p { color: var(--text-sub); font-size: 14px; }
+  .drop-zone strong { color: var(--brand); font-weight: 600; }
+  #file-input { display: none; }
+  .file-name {
+    font-size: 13px; color: var(--text-sub); margin-top: 10px;
+    padding: 8px 14px; background: var(--brand-light); border-radius: 8px;
+    display: none;
+  }
+  .file-name.show { display: inline-block; }
+
+  /* ───── Cards ───── */
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 22px 24px; margin-top: 16px;
+    box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);
+  }
+  .card h2 {
+    font-size: 15px; font-weight: 700; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .icon { font-size: 16px; }
+  .card h2 .sub {
+    font-weight: 400; font-size: 13px; color: var(--text-muted);
+  }
+
+  /* ───── Theme Grid ───── */
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .theme-grid { grid-template-columns: 1fr; } }
+  .theme-box {
+    background: var(--bg); border: 1px solid var(--border-light);
+    border-radius: 8px; padding: 16px;
+  }
+  .theme-box .label {
+    font-size: 11px; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+  .theme-box .font-name { font-size: 16px; font-weight: 700; }
+  .theme-box .sub { font-size: 13px; color: var(--text-sub); margin-top: 3px; }
+
+  /* ───── Font List ───── */
+  .font-list { display: flex; flex-direction: column; gap: 6px; }
+  .font-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border: 1px solid var(--border-light); border-radius: 8px;
+    cursor: pointer; transition: all .15s;
+  }
+  .font-item:hover { background: var(--bg); border-color: var(--border); }
+  .font-item.active {
+    border-color: var(--brand); background: var(--brand-light);
+    box-shadow: 0 0 0 3px rgba(39,84,235,.1);
+  }
+  .font-item .name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 4px; letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .badge.major { background: #fde8e8; color: var(--red); }
+  .badge.minor { background: #dbeafe; color: #1d4ed8; }
+  .count { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+
+  /* ───── Replace Box ───── */
+  .replace-box {
+    background: var(--bg); border: 1px solid var(--border-light);
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 14px;
+    font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .replace-box select, .replace-box input[type="text"] {
+    font-size: 13px; padding: 7px 12px; border: 1px solid var(--border);
+    border-radius: 6px; font-family: inherit; background: var(--surface);
+    outline: none; transition: border-color .15s;
+  }
+  .replace-box select:focus, .replace-box input:focus { border-color: var(--brand); }
+  .replace-box button {
+    font-size: 13px; padding: 8px 18px; border: none; border-radius: 6px;
+    background: var(--brand); color: #fff; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background .15s;
+    white-space: nowrap;
+  }
+  .replace-box button:hover { background: var(--brand-dark); }
+  .replace-box button:disabled { background: var(--text-muted); cursor: default; }
+  .replace-note { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.6; }
+
+  /* ───── Table ───── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+  th { font-size: 11px; color: var(--text-muted); font-weight: 600; background: var(--bg); text-transform: uppercase; letter-spacing: 0.3px; }
+  td.page { white-space: nowrap; font-weight: 700; color: var(--brand); width: 70px; }
+  td.loc { white-space: nowrap; font-size: 12px; color: var(--text-muted); width: 110px; }
+
+  .empty { color: var(--text-muted); font-size: 14px; padding: 16px 0; }
+  .error {
+    background: var(--red-bg); border: 1px solid #fecaca; color: var(--red);
+    border-radius: 8px; padding: 12px 16px; margin-top: 16px; font-size: 14px;
+  }
+  .hidden { display: none; }
+
+  /* ───── Footer ───── */
+  .brand-footer {
+    max-width: 860px; margin: 0 auto;
+    padding: 0 24px 40px;
+    text-align: center;
+  }
+  .footer-divider {
+    width: 40px; height: 3px; background: var(--border);
+    border-radius: 2px; margin: 0 auto 20px;
+  }
+  .footer-text {
+    font-size: 12px; color: var(--text-muted); line-height: 1.8;
+  }
+  .footer-text a {
+    color: var(--brand); text-decoration: none; font-weight: 600;
+  }
+  .footer-text a:hover { text-decoration: underline; }
+  .footer-privacy {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--green); font-weight: 600;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ───── Brand Header ───── -->
+<header class="brand-header">
+  <div class="brand-header-inner">
+    <a href="#" class="brand-logo">
+      <div class="brand-mark">뚝</div>
+      <div class="brand-name">뚝딱<span>툴즈</span></div>
+    </a>
+    <div class="brand-badge">무료 · 오픈소스</div>
+  </div>
+</header>
+
+<!-- ───── Hero ───── -->
+<section class="hero">
+  <h1>PPT 글꼴, <em>클릭 한 번</em>에 통일</h1>
+  <p>여러 사람이 만든 슬라이드의 폰트가 뒤죽박죽?<br>
+  올리면 분석하고, 누르면 통일해 드립니다.</p>
+  <div class="privacy-pill">파일이 서버로 전송되지 않습니다 · 100% 브라우저 처리</div>
+</section>
+
+<!-- ───── Main ───── -->
+<div class="container">
+  <div class="drop-zone" id="drop-zone">
+    <div class="icon">📂</div>
+    <p><strong>클릭</strong>하거나 .pptx 파일을 <strong>드래그</strong>해서 업로드하세요</p>
+    <div class="file-name" id="file-name"></div>
+  </div>
+  <input type="file" id="file-input" accept=".pptx">
+
+  <div id="error-box" class="error hidden"></div>
+
+  <div id="results" class="hidden">
+    <div class="card">
+      <h2><span class="icon">🎨</span> 테마 글꼴</h2>
+      <div class="theme-grid">
+        <div class="theme-box">
+          <div class="label">Major — 제목용</div>
+          <div class="font-name" id="major-latin"></div>
+          <div class="sub" id="major-ea"></div>
+        </div>
+        <div class="theme-box">
+          <div class="label">Minor — 본문용</div>
+          <div class="font-name" id="minor-latin"></div>
+          <div class="sub" id="minor-ea"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🔤</span> 사용된 글꼴 <span class="sub">클릭하면 사용 위치 표시</span></h2>
+      <div class="font-list" id="font-list"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">⚡</span> 전체 글꼴 통일</h2>
+      <div class="replace-box">
+        <span>모든 텍스트를</span>
+        <select id="unify-select"></select>
+        <input type="text" id="unify-input" class="hidden" placeholder="글꼴 이름 직접 입력">
+        <button id="unify-btn">(으)로 통일</button>
+      </div>
+      <div class="replace-note">테마 글꼴(Major/Minor)까지 함께 변경됩니다. 원본 파일은 수정되지 않으며 새 파일로 다운로드됩니다.</div>
+    </div>
+
+    <div class="card hidden" id="usage-card">
+      <h2 id="usage-title"></h2>
+      <div class="replace-box">
+        <span>이 글꼴을</span>
+        <select id="replace-select"></select>
+        <input type="text" id="replace-input" class="hidden" placeholder="글꼴 이름 직접 입력">
+        <button id="replace-btn">(으)로 교체</button>
+      </div>
+      <div class="replace-note">원본 파일은 수정되지 않으며 교체본이 새 파일로 다운로드됩니다.</div>
+      <table>
+        <thead><tr><th>슬라이드</th><th>위치</th><th>텍스트</th></tr></thead>
+        <tbody id="usage-body"></tbody>
+      </table>
+      <div class="empty hidden" id="usage-empty">해당 글꼴로 표시되는 텍스트가 없습니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ───── Footer ───── -->
+<footer class="brand-footer">
+  <div class="footer-divider"></div>
+  <div class="footer-text">
+    <strong>뚝딱툴즈</strong> — 직장인의 문서 작업을 뚝딱 해결<br>
+    <a href="#">GitHub</a> · <a href="#">Threads</a><br>
+    <div class="footer-privacy">🔒 모든 도구는 서버 전송 없이 브라우저에서만 동작합니다</div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* ---------- ZIP 해제 ---------- */
+async function unzip(arrayBuffer) {
+  const view = new DataView(arrayBuffer);
+  const bytes = new Uint8Array(arrayBuffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 65535); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("ZIP 형식이 아닙니다 (.pptx 파일인지 확인하세요)");
+  const count = view.getUint16(eocd + 10, true);
+  let offset = view.getUint32(eocd + 16, true);
+  const files = {};
+  const entries = [];
+  for (let i = 0; i < count; i++) {
+    if (view.getUint32(offset, true) !== 0x02014b50) break;
+    const method = view.getUint16(offset + 10, true);
+    const crc = view.getUint32(offset + 16, true);
+    const compSize = view.getUint32(offset + 20, true);
+    const uncompSize = view.getUint32(offset + 24, true);
+    const nameLen = view.getUint16(offset + 28, true);
+    const extraLen = view.getUint16(offset + 30, true);
+    const commentLen = view.getUint16(offset + 32, true);
+    const localOffset = view.getUint32(offset + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(offset + 46, offset + 46 + nameLen));
+    const entry = { name, method, crc, compSize, uncompSize, localOffset };
+    files[name] = entry;
+    entries.push(entry);
+    offset += 46 + nameLen + extraLen + commentLen;
+  }
+  function raw(entry) {
+    const lo = entry.localOffset;
+    const nameLen = view.getUint16(lo + 26, true);
+    const extraLen = view.getUint16(lo + 28, true);
+    const dataStart = lo + 30 + nameLen + extraLen;
+    return bytes.subarray(dataStart, dataStart + entry.compSize);
+  }
+  async function read(name) {
+    const f = files[name]; if (!f) return null;
+    const data = raw(f);
+    if (f.method === 0) return new TextDecoder().decode(data);
+    const ds = new DecompressionStream("deflate-raw");
+    const stream = new Blob([data]).stream().pipeThrough(ds);
+    return await new Response(stream).text();
+  }
+  return { names: Object.keys(files), entries, read, raw };
+}
+
+/* ---------- ZIP 생성 ---------- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function deflateRaw(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function buildZip(parts) {
+  const enc = new TextEncoder(); const chunks = []; const central = []; let offset = 0;
+  for (const p of parts) {
+    const name = enc.encode(p.name);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, p.method, true);
+    h.setUint32(14, p.crc, true); h.setUint32(18, p.data.length, true);
+    h.setUint32(22, p.uncompSize, true); h.setUint16(26, name.length, true);
+    chunks.push(new Uint8Array(h.buffer), name, p.data);
+    central.push({ p, name, localOffset: offset });
+    offset += 30 + name.length + p.data.length;
+  }
+  const cdStart = offset;
+  for (const { p, name, localOffset } of central) {
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true);
+    c.setUint16(10, p.method, true); c.setUint32(16, p.crc, true);
+    c.setUint32(20, p.data.length, true); c.setUint32(24, p.uncompSize, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, localOffset, true);
+    chunks.push(new Uint8Array(c.buffer), name);
+    offset += 46 + name.length;
+  }
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, parts.length, true);
+  e.setUint16(10, parts.length, true); e.setUint32(12, offset - cdStart, true);
+  e.setUint32(16, cdStart, true); chunks.push(new Uint8Array(e.buffer));
+  const out = new Uint8Array(offset + 22); let pos = 0;
+  for (const ch of chunks) { out.set(ch, pos); pos += ch.length; }
+  return out;
+}
+
+/* ---------- 폰트 교체 ---------- */
+function xmlAttrEscape(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+async function unifyFontsInPptx(arrayBuffer, newFont) {
+  const zip = await unzip(arrayBuffer);
+  const repl = `typeface="${xmlAttrEscape(newFont)}"`;
+  const parts = []; let changedParts = 0;
+  for (const entry of zip.entries) {
+    if (/^ppt\/.*\.xml$/.test(entry.name)) {
+      const text = await zip.read(entry.name);
+      const newText = text.replace(/typeface="([^"]*)"/g, (m, v) => v.startsWith("+") ? m : repl);
+      if (newText !== text) {
+        const data = new TextEncoder().encode(newText);
+        parts.push({ name: entry.name, data: await deflateRaw(data), method: 8, crc: crc32(data), uncompSize: data.length });
+        changedParts++; continue;
+      }
+    }
+    parts.push({ name: entry.name, data: zip.raw(entry), method: entry.method, crc: entry.crc, uncompSize: entry.uncompSize });
+  }
+  return { zipBytes: buildZip(parts), changedParts };
+}
+async function replaceFontInPptx(arrayBuffer, oldFont, newFont) {
+  const zip = await unzip(arrayBuffer);
+  const needle = `typeface="${xmlAttrEscape(oldFont)}"`;
+  const repl = `typeface="${xmlAttrEscape(newFont)}"`;
+  const parts = []; let changedParts = 0;
+  for (const entry of zip.entries) {
+    if (/^ppt\/.*\.xml$/.test(entry.name)) {
+      const text = await zip.read(entry.name);
+      if (text.includes(needle)) {
+        const newText = text.split(needle).join(repl);
+        const data = new TextEncoder().encode(newText);
+        parts.push({ name: entry.name, data: await deflateRaw(data), method: 8, crc: crc32(data), uncompSize: data.length });
+        changedParts++; continue;
+      }
+    }
+    parts.push({ name: entry.name, data: zip.raw(entry), method: entry.method, crc: entry.crc, uncompSize: entry.uncompSize });
+  }
+  return { zipBytes: buildZip(parts), changedParts };
+}
+
+/* ---------- PPTX 파싱 ---------- */
+const NS = {
+  a: "http://schemas.openxmlformats.org/drawingml/2006/main",
+  p: "http://schemas.openxmlformats.org/presentationml/2006/main",
+  r: "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+};
+function parseXml(text) { return new DOMParser().parseFromString(text, "application/xml"); }
+
+async function parsePptx(arrayBuffer) {
+  const zip = await unzip(arrayBuffer);
+  const themeName = zip.names.find(n => /^ppt\/theme\/theme\d+\.xml$/.test(n));
+  const theme = { major: { latin: "", ea: "" }, minor: { latin: "", ea: "" } };
+  if (themeName) {
+    const doc = parseXml(await zip.read(themeName));
+    for (const [key, tag] of [["major","majorFont"],["minor","minorFont"]]) {
+      const el = doc.getElementsByTagNameNS(NS.a, tag)[0]; if (!el) continue;
+      const latin = el.getElementsByTagNameNS(NS.a, "latin")[0];
+      const ea = el.getElementsByTagNameNS(NS.a, "ea")[0];
+      theme[key].latin = latin ? latin.getAttribute("typeface") : "";
+      theme[key].ea = ea ? ea.getAttribute("typeface") : "";
+    }
+  }
+  const relsDoc = parseXml(await zip.read("ppt/_rels/presentation.xml.rels"));
+  const relMap = {};
+  for (const rel of relsDoc.getElementsByTagName("Relationship")) relMap[rel.getAttribute("Id")] = rel.getAttribute("Target").replace(/^\//, "");
+  const presDoc = parseXml(await zip.read("ppt/presentation.xml"));
+  const slidePaths = [];
+  for (const sld of presDoc.getElementsByTagNameNS(NS.p, "sldId")) {
+    const rid = sld.getAttributeNS(NS.r, "id");
+    const target = relMap[rid];
+    if (target) slidePaths.push(target.startsWith("ppt/") ? target : "ppt/" + target.replace(/^\.\.\//, ""));
+  }
+  if (slidePaths.length === 0) {
+    slidePaths.push(...zip.names.filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/))));
+  }
+  function resolveFont(typeface) {
+    if (!typeface) return null;
+    if (typeface === "+mj-lt") return theme.major.latin || null;
+    if (typeface === "+mj-ea") return theme.major.ea || theme.major.latin || null;
+    if (typeface === "+mn-lt") return theme.minor.latin || null;
+    if (typeface === "+mn-ea") return theme.minor.ea || theme.minor.latin || null;
+    return typeface;
+  }
+  const HAS_EA = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3040-\u30FF\u31F0-\u31FF\u4E00-\u9FFF\uF900-\uFAFF]/;
+  const runs = [];
+  for (let s = 0; s < slidePaths.length; s++) {
+    const xml = await zip.read(slidePaths[s]); if (!xml) continue;
+    const doc = parseXml(xml);
+    for (const sp of doc.getElementsByTagNameNS(NS.p, "sp")) {
+      let shape = "";
+      const nv = sp.getElementsByTagNameNS(NS.p, "cNvPr")[0];
+      if (nv) shape = nv.getAttribute("name") || "";
+      const ph = sp.getElementsByTagNameNS(NS.p, "ph")[0];
+      const phType = ph ? (ph.getAttribute("type") || "body") : "";
+      const isTitle = /title/.test(phType);
+      collectRuns(sp, s + 1, shape, isTitle);
+    }
+    for (const gf of doc.getElementsByTagNameNS(NS.p, "graphicFrame")) collectRuns(gf, s + 1, "표", false);
+  }
+  function collectRuns(el, slideNo, shape, isTitle) {
+    for (const r of el.getElementsByTagNameNS(NS.a, "r")) {
+      const t = r.getElementsByTagNameNS(NS.a, "t")[0];
+      const text = t ? t.textContent : ""; if (!text.trim()) continue;
+      const rPr = r.getElementsByTagNameNS(NS.a, "rPr")[0];
+      let latinTf = null, eaTf = null;
+      if (rPr) {
+        const latin = rPr.getElementsByTagNameNS(NS.a, "latin")[0];
+        const ea = rPr.getElementsByTagNameNS(NS.a, "ea")[0];
+        if (latin) latinTf = latin.getAttribute("typeface");
+        if (ea) eaTf = ea.getAttribute("typeface");
+      }
+      const inheritLatin = isTitle ? "+mj-lt" : "+mn-lt";
+      const inheritEa = isTitle ? "+mj-ea" : "+mn-ea";
+      const latinFont = resolveFont(latinTf || inheritLatin);
+      const eaFont = resolveFont(eaTf || latinTf || inheritEa);
+      const fonts = new Set();
+      const hasEa = HAS_EA.test(text);
+      const hasNonEa = text.replace(new RegExp(HAS_EA.source, "g"), "").trim().length > 0;
+      if (hasEa && eaFont) fonts.add(eaFont);
+      if ((!hasEa || hasNonEa) && latinFont) fonts.add(latinFont);
+      if (fonts.size === 0 && latinFont) fonts.add(latinFont);
+      runs.push({ slide: slideNo, shape, text, fonts: [...fonts] });
+    }
+  }
+  return { theme, runs, slideCount: slidePaths.length };
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+const dropZone = $("drop-zone"), fileInput = $("file-input");
+let parsed = null, activeFont = null, origBuffer = null, origName = "";
+
+dropZone.addEventListener("click", () => fileInput.click());
+dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+dropZone.addEventListener("drop", e => { e.preventDefault(); dropZone.classList.remove("dragover"); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener("change", () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+
+async function handleFile(file) {
+  $("error-box").classList.add("hidden"); $("results").classList.add("hidden");
+  $("usage-card").classList.add("hidden");
+  const fn = $("file-name"); fn.textContent = ""; fn.classList.remove("show");
+  activeFont = null;
+  if (!/\.pptx$/i.test(file.name)) return showError("'.pptx' 파일만 지원합니다. (구형 .ppt는 열 수 없습니다)");
+  try {
+    origBuffer = await file.arrayBuffer(); origName = file.name;
+    parsed = await parsePptx(origBuffer);
+    const fn2 = $("file-name");
+    fn2.textContent = `✅ ${file.name} — 슬라이드 ${parsed.slideCount}장 분석 완료`;
+    fn2.classList.add("show");
+    render();
+  } catch (err) { showError("파일을 분석하지 못했습니다: " + err.message); }
+}
+
+function showError(msg) { const box = $("error-box"); box.textContent = "⚠️ " + msg; box.classList.remove("hidden"); }
+
+function render() {
+  const { theme, runs } = parsed;
+  $("major-latin").textContent = theme.major.latin || "(지정 없음)";
+  $("major-ea").textContent = theme.major.ea ? `한글/동아시아: ${theme.major.ea}` : "";
+  $("minor-latin").textContent = theme.minor.latin || "(지정 없음)";
+  $("minor-ea").textContent = theme.minor.ea ? `한글/동아시아: ${theme.minor.ea}` : "";
+  const counts = {};
+  for (const run of runs) for (const f of run.fonts) counts[f] = (counts[f] || 0) + 1;
+  const majorSet = new Set([theme.major.latin, theme.major.ea].filter(Boolean));
+  const minorSet = new Set([theme.minor.latin, theme.minor.ea].filter(Boolean));
+  const list = $("font-list"); list.innerHTML = "";
+  const fonts = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  if (fonts.length === 0) list.innerHTML = '<div class="empty">텍스트가 있는 슬라이드를 찾지 못했습니다.</div>';
+  for (const font of fonts) {
+    const item = document.createElement("div"); item.className = "font-item";
+    let badges = "";
+    if (majorSet.has(font)) badges += '<span class="badge major">Major</span>';
+    if (minorSet.has(font)) badges += '<span class="badge minor">Minor</span>';
+    item.innerHTML = `<span class="name">${escapeHtml(font)}${badges}</span><span class="count">${counts[font]}개</span>`;
+    item.addEventListener("click", () => selectFont(font, item));
+    list.appendChild(item);
+  }
+  const unifySel = $("unify-select"); unifySel.innerHTML = "";
+  const unifyCandidates = new Set(fonts);
+  for (const f of [theme.major.latin, theme.major.ea, theme.minor.latin, theme.minor.ea]) if (f) unifyCandidates.add(f);
+  for (const f of [...unifyCandidates].sort()) { const opt = document.createElement("option"); opt.value = f; opt.textContent = f; unifySel.appendChild(opt); }
+  const unifyCustom = document.createElement("option"); unifyCustom.value = "__custom__"; unifyCustom.textContent = "직접 입력…"; unifySel.appendChild(unifyCustom);
+  const unifyInput = $("unify-input"); unifyInput.classList.add("hidden"); unifyInput.value = "";
+  unifySel.onchange = () => unifyInput.classList.toggle("hidden", unifySel.value !== "__custom__");
+  $("results").classList.remove("hidden");
+}
+
+$("unify-btn").addEventListener("click", async () => {
+  if (!origBuffer) return;
+  const sel = $("unify-select");
+  const newFont = sel.value === "__custom__" ? $("unify-input").value.trim() : sel.value;
+  if (!newFont) return showError("통일할 글꼴 이름을 입력하세요.");
+  const btn = $("unify-btn"); btn.disabled = true;
+  try {
+    const { zipBytes, changedParts } = await unifyFontsInPptx(origBuffer, newFont);
+    if (changedParts === 0) return showError("바꿀 글꼴 지정이 없는 파일입니다.");
+    const base = origName.replace(/\.pptx$/i, "");
+    const safeFont = newFont.replace(/[\\/:*?"<>|]/g, "_");
+    const blob = new Blob([zipBytes], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `${base}_글꼴통일_${safeFont}.pptx`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    origBuffer = zipBytes.buffer; origName = a.download;
+    parsed = await parsePptx(origBuffer); render();
+    $("usage-card").classList.add("hidden"); $("error-box").classList.add("hidden");
+    const fn = $("file-name");
+    fn.textContent = `✅ "${newFont}"(으)로 통일 완료 — 새 파일 다운로드됨`;
+    fn.classList.add("show");
+  } catch (err) { showError("일괄 변경 실패: " + err.message); } finally { btn.disabled = false; }
+});
+
+function selectFont(font, itemEl) {
+  activeFont = font;
+  document.querySelectorAll(".font-item").forEach(el => el.classList.remove("active"));
+  itemEl.classList.add("active");
+  $("usage-title").textContent = `"${font}" 사용 위치`;
+  const body = $("usage-body"); body.innerHTML = "";
+  const matches = parsed.runs.filter(r => r.fonts.includes(font));
+  $("usage-empty").classList.toggle("hidden", matches.length > 0);
+  for (const m of matches) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="page">${m.slide}쪽</td><td class="loc">${escapeHtml(m.shape)}</td><td>${escapeHtml(m.text)}</td>`;
+    body.appendChild(tr);
+  }
+  buildReplaceUI(font);
+  $("usage-card").classList.remove("hidden");
+  $("usage-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function buildReplaceUI(fromFont) {
+  const sel = $("replace-select"); const input = $("replace-input");
+  sel.innerHTML = ""; input.classList.add("hidden"); input.value = "";
+  const candidates = new Set();
+  for (const run of parsed.runs) for (const f of run.fonts) candidates.add(f);
+  for (const f of [parsed.theme.major.latin, parsed.theme.major.ea, parsed.theme.minor.latin, parsed.theme.minor.ea]) if (f) candidates.add(f);
+  candidates.delete(fromFont);
+  for (const f of [...candidates].sort()) { const opt = document.createElement("option"); opt.value = f; opt.textContent = f; sel.appendChild(opt); }
+  const custom = document.createElement("option"); custom.value = "__custom__"; custom.textContent = "직접 입력…"; sel.appendChild(custom);
+  sel.onchange = () => input.classList.toggle("hidden", sel.value !== "__custom__");
+}
+
+$("replace-btn").addEventListener("click", async () => {
+  if (!activeFont || !origBuffer) return;
+  const sel = $("replace-select");
+  const newFont = sel.value === "__custom__" ? $("replace-input").value.trim() : sel.value;
+  if (!newFont) return showError("바꿀 글꼴 이름을 입력하세요.");
+  if (newFont === activeFont) return showError("같은 글꼴로는 바꿀 수 없습니다.");
+  const btn = $("replace-btn"); btn.disabled = true;
+  try {
+    const oldFont = activeFont;
+    const { zipBytes, changedParts } = await replaceFontInPptx(origBuffer, oldFont, newFont);
+    if (changedParts === 0) return showError(`"${oldFont}" 글꼴이 명시적으로 지정된 곳이 없어 바꿀 내용이 없습니다.`);
+    const base = origName.replace(/\.pptx$/i, "");
+    const safeFont = newFont.replace(/[\\/:*?"<>|]/g, "_");
+    const blob = new Blob([zipBytes], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `${base}_글꼴변경_${safeFont}.pptx`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    origBuffer = zipBytes.buffer; origName = a.download;
+    parsed = await parsePptx(origBuffer); render();
+    $("usage-card").classList.add("hidden"); $("error-box").classList.add("hidden");
+    const fn = $("file-name");
+    fn.textContent = `✅ "${oldFont}" → "${newFont}" 교체 완료 — 새 파일 다운로드됨`;
+    fn.classList.add("show");
+  } catch (err) { showError("폰트 교체 실패: " + err.message); } finally { btn.disabled = false; }
+});
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+</script>
+</body>
+</html>
